@@ -1,0 +1,21 @@
+# 每次開 PR、合併到 main 時自動驗算金額（tests/check.cjs）。綠勾＝全部正確；紅叉＝有數字不對，先不要合併。
+name: 自動驗算
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    name: 金額驗算
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 裝測試用的瀏覽器
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 驗算
+        run: node tests/check.cjs
